@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Milano 2026 — Roadbook</title>
+<meta name="claude:search" content="Application de voyage interactive en français pour un séjour à Milan du 20 au 23 décembre. Planning jour par jour avec liens Google Maps, suivi de budget, checklist de réservations et guide des transports. Thème sombre et doré façon illuminations de Noël, pensée pour smartphone. Aussi appelée roadbook, carnet de voyage ou itinéraire.">
+<style>
+:root{--bg:#0e1424;--card:#171f35;--card2:#1e2845;--line:#2a3558;--gold:#e4b95a;--gold2:#f6d98f;--txt:#eef1f8;--mut:#9aa6c4;--ok:#6fcf97;--red:#e8665a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:Georgia,'Times New Roman',serif}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom));font-size:16px;line-height:1.4}
+h1,h2,h3{font-weight:normal;margin:0}
+.sans{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+header{padding:calc(18px + env(safe-area-inset-top)) 18px 16px;background:radial-gradient(circle at 80% 0,#2b3a6e 0,transparent 55%),linear-gradient(#141c35,var(--bg));border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+header .k{letter-spacing:.2em;text-transform:uppercase;font-size:11px;color:var(--gold)}
+header h1{font-size:30px;margin:4px 0 2px;color:var(--gold2)}
+header p{margin:0;color:var(--mut);font-size:14px}
+.stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--gold2);opacity:.6;animation:tw 3s infinite}
+@keyframes tw{50%{opacity:.1}}
+.count{margin-top:12px;display:inline-flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px}
+.count b{color:var(--gold2);font-size:16px}
+main{padding:14px;max-width:760px;margin:0 auto}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h3{font-size:18px;color:var(--gold2);margin-bottom:8px}
+.mut{color:var(--mut);font-size:13px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0b1020ee;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:9}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:10px 2px 8px;font:600 11px -apple-system,Segoe UI,sans-serif;cursor:pointer}
+nav button span{display:block;font-size:20px;margin-bottom:2px}
+nav button.on{color:var(--gold)}
+.days{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px}
+.days button{flex:1;min-width:76px;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:8px 6px;font:13px -apple-system,Segoe UI,sans-serif;cursor:pointer}
+.days button b{display:block;font-size:11px;color:var(--mut);font-weight:600;letter-spacing:.08em}
+.days button.on{background:var(--gold);color:#241a02;border-color:var(--gold)}
+.days button.on b{color:#4a3908}
+.dtitle{margin:2px 0 12px}.dtitle h2{font-size:22px;color:var(--gold2)}
+.item{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .t{width:52px;flex:none;color:var(--gold);font:600 13px -apple-system,Segoe UI,sans-serif;padding-top:2px}
+.item .b{flex:1;min-width:0}
+.item .n{font-size:16px}
+.item .m{font:12px -apple-system,Segoe UI,sans-serif;color:var(--mut);margin-top:2px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{background:var(--card2);border-radius:999px;padding:2px 8px}
+.pill.paid{background:#1f4a35;color:var(--ok)}
+.item a{color:var(--gold2);text-decoration:none}
+.item.done .n{text-decoration:line-through;color:var(--mut)}
+.item.now{background:linear-gradient(90deg,#e4b95a22,transparent);margin:0 -14px;padding-left:14px;padding-right:14px;border-left:3px solid var(--gold)}
+.flag{font:700 10px -apple-system,sans-serif;color:#241a02;background:var(--gold);border-radius:4px;padding:1px 6px;margin-left:6px;letter-spacing:.06em;vertical-align:middle}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold);flex:none;margin-top:1px}
+input[type=text],input[type=number],input[type=time]{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:10px;font:15px -apple-system,Segoe UI,sans-serif}
+label.f{display:block;margin-bottom:10px;font:12px -apple-system,sans-serif;color:var(--mut)}
+label.f input{margin-top:4px}
+.bar{height:10px;background:var(--card2);border-radius:99px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));width:0;transition:width .4s}
+.bar i.over{background:var(--red)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:20px;color:var(--gold2)}.kpi span{font:11px -apple-system,sans-serif;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font:14px -apple-system,Segoe UI,sans-serif}
+td,th{padding:7px 4px;border-top:1px solid var(--line);text-align:left}th{color:var(--mut);font-size:11px;font-weight:600;text-transform:uppercase}
+td.r,th.r{text-align:right}
+td input{padding:6px;width:74px;text-align:right}
+button.act{background:var(--gold);color:#241a02;border:0;border-radius:10px;padding:10px 14px;font:700 14px -apple-system,sans-serif;cursor:pointer}
+button.ghost{background:none;border:1px solid var(--line);color:var(--mut);border-radius:10px;padding:8px 12px;font:13px -apple-system,sans-serif;cursor:pointer}
+.row{display:flex;gap:8px;align-items:center}
+.res{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.res:first-of-type{border-top:0}
+.res .d{font:12px -apple-system,sans-serif;color:var(--mut)}
+.tick{color:var(--ok);font-size:18px}
+.apps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.apps div{background:var(--card2);border-radius:10px;padding:8px 10px;font:13px -apple-system,sans-serif}.apps b{display:block;color:var(--gold2)}
+.good{border-color:var(--gold)}
+.rec{color:var(--ok);font:700 12px -apple-system,sans-serif}
+.ph div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}.ph div:first-child{border-top:0}.ph i{color:var(--gold2)}
+</style>
+</head>
+<body>
+<header>
+  <div class="stars" id="stars"></div>
+  <div class="k sans">Roadbook · 20 → 23 décembre 2026</div>
+  <h1>Milano 2026</h1>
+  <p>2 voyageurs · Noël, gastronomie &amp; lac de Côme</p>
+  <div class="count sans" id="count"></div>
+</header>
+
+<main>
+<!-- PLANNING -->
+<section id="planning" class="on">
+  <div class="days" id="days"></div>
+  <div id="dayview"></div>
+</section>
+
+<!-- BUDGET -->
+<section id="budget">
+  <div class="kpis">
+    <div class="kpi"><b id="kPlan">0 €</b><span>Prévu (2 pers.)</span></div>
+    <div class="kpi"><b id="kSpent">0 €</b><span>Dépensé</span></div>
+    <div class="kpi"><b id="kLeft">0 €</b><span>Restant</span></div>
+  </div>
+  <div class="card">
+    <div class="row sans" style="justify-content:space-between"><span class="mut">Budget maximum (pour deux)</span><span class="mut" id="pct"></span></div>
+    <div class="bar"><i id="barfill"></i></div>
+    <label class="f">Mon budget maximal (€)<input type="number" inputmode="decimal" id="maxBudget" placeholder="ex. 700"></label>
+  </div>
+  <div class="card">
+    <h3>Postes de dépense</h3>
+    <table><thead><tr><th>Poste</th><th class="r">Prévu</th><th class="r">Réel</th></tr></thead><tbody id="cats"></tbody></table>
+    <p class="mut sans">Le « réel » démarre avec le montant déjà payé. Modifiez-le au fil du séjour.</p>
+  </div>
+  <div class="card">
+    <h3>Ajouter une dépense</h3>
+    <div class="row"><input type="text" id="eLabel" placeholder="Ex. Panzerotto Luini"><input type="number" inputmode="decimal" id="eAmt" placeholder="€" style="width:90px"></div>
+    <div class="row" style="margin-top:8px"><button class="act" id="eAdd">Ajouter</button></div>
+    <div id="elist" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<!-- CHECKLIST -->
+<section id="check">
+  <div class="card">
+    <h3>Réservations confirmées</h3>
+    <div class="res"><span class="tick">✓</span><div><div>Aquarium de Milan</div><div class="d">Dim. 20 déc · 11h · Viale Gadio, 2 · 8 € payé</div></div></div>
+    <div class="res"><span class="tick">✓</span><div><div>Candlelight — Coldplay &amp; Imagine Dragons</div><div class="d">Dim. 20 déc · 21h30 (arrivée 20h45) · Auditorium San Fedele, Via Ulrico Hoepli, 3 · Zone C · 56 € payé</div></div></div>
+    <div class="res"><span class="tick">✓</span><div><div>Sushi King</div><div class="d">Lun. 21 déc · 21h30 · 2 personnes</div></div></div>
+    <label class="f" style="margin-top:8px">Adresse exacte de Sushi King<input type="text" id="sushiAddr" placeholder="À compléter"></label>
+  </div>
+  <div class="card">
+    <h3>Infos à compléter</h3>
+    <label class="f">Vol retour (heure, compagnie)<input type="text" id="retFlight" placeholder="ex. 19h45 · Malpensa"></label>
+    <label class="f">Aéroport de retour<input type="text" id="retAirport" placeholder="MXP ?"></label>
+    <label class="f">Départ pour Malpensa le 23 déc.<input type="time" id="retLeave"></label>
+    <p class="mut sans" id="retHint"></p>
+  </div>
+  <div class="card">
+    <h3>À faire avant le départ</h3>
+    <div class="mut sans" id="checkProg" style="margin-bottom:6px"></div>
+    <div id="checklist"></div>
+  </div>
+</section>
+
+<!-- TRANSPORTS -->
+<section id="transport">
+  <div class="card good">
+    <h3>Pass ATM : quelle option ?</h3>
+    <label class="f">Trajets en métro/tram par jour et par personne (moyenne)<input type="number" id="trips" value="3" min="1" max="10" inputmode="numeric"></label>
+    <div id="atmcalc"></div>
+    <p class="mut sans">Tarifs indicatifs à vérifier avant le départ. Le pass ATM ne couvre ni le Malpensa Express ni le train de Côme.</p>
+  </div>
+  <div class="card">
+    <h3>Tarifs ATM (par personne)</h3>
+    <table><tbody>
+      <tr><td>Ticket 90 minutes</td><td class="r">2,20 €</td></tr>
+      <tr><td>Pass 24 heures</td><td class="r">7,60 €</td></tr>
+      <tr><td>Pass 3 jours</td><td class="r">15,50 €</td></tr>
+      <tr><td>Carnet de 10 tickets</td><td class="r">19,50 €</td></tr>
+    </tbody></table>
+  </div>
+  <div class="card">
+    <h3>Trajets clés</h3>
+    <div class="item"><div class="t">Jour 1</div><div class="b"><div class="n">Malpensa Express → Milano Cadorna</div><div class="m"><span class="pill">≈ 60 € A/R pour 2</span><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Milano+Malpensa+Airport&destination=Milano+Cadorna&travelmode=transit">Itinéraire</a></div></div></div>
+    <div class="item"><div class="t">Jour 3</div><div class="b"><div class="n">M1 Precotto → Cadorna, puis train Trenord → Como Lago (≈ 1 h)</div><div class="m"><span class="pill">20–28 € A/R pour 2</span><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=Milano+Cadorna&destination=Como+Lago&travelmode=transit">Itinéraire</a></div></div></div>
+    <div class="item"><div class="t">Soir 3</div><div class="b"><div class="n">Cadorna → Navigli : M2 direction Porta Genova</div></div></div>
+    <div class="item"><div class="t">Jour 4</div><div class="b"><div class="n">Transfert vers Malpensa</div><div class="m"><span class="pill">≈ 15 €/pers.</span> Heure à ajuster selon votre vol.</div></div></div>
+  </div>
+  <div class="card">
+    <h3>Applications utiles</h3>
+    <div class="apps">
+      <div><b>Google Maps</b>Navigation (cartes hors connexion)</div>
+      <div><b>ATM Milano</b>Métro, tram, bus</div>
+      <div><b>Trenord</b>Trains régionaux &amp; Côme</div>
+      <div><b>Malpensa Express</b>Transfert aéroport</div>
+      <div><b>Bounce</b>Consignes à bagages</div>
+      <div><b>YesMilano</b>Tourisme &amp; réductions</div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Mini-guide italien</h3>
+    <div class="ph">
+      <div><span>Un tavolo per due, per favore</span><i>Une table pour deux</i></div>
+      <div><span>Il conto, per favore</span><i>L'addition</i></div>
+      <div><span>Due biglietti, per favore</span><i>Deux tickets</i></div>
+      <div><span>Sconto studenti?</span><i>Tarif étudiant ?</i></div>
+      <div><span>Dov'è la fermata?</span><i>Où est l'arrêt ?</i></div>
+      <div><span>Da che binario parte?</span><i>De quel quai part-il ?</i></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Réductions jeunes</h3>
+    <p class="mut sans" style="margin-top:0">Emportez cartes étudiantes et pièces d'identité. Rien n'est automatique : vérifiez l'éligibilité à la billetterie.</p>
+    <table><tbody>
+      <tr><td>Pinacothèque de Brera</td><td class="r">Tarif jeune UE, sous conditions</td></tr>
+      <tr><td>Château des Sforza</td><td class="r">Jeune/étudiant</td></tr>
+      <tr><td>Museo del Novecento</td><td class="r">Réduit jeune</td></tr>
+      <tr><td>Musée Léonard de Vinci</td><td class="r">Selon éligibilité</td></tr>
+      <tr><td>Fondazione Prada</td><td class="r">Jeune/étudiant</td></tr>
+      <tr><td>Parco Sempione, Galleria, Navigli, Bosco Verticale</td><td class="r">Gratuit</td></tr>
+    </tbody></table>
+  </div>
+</section>
+</main>
+
+<nav>
+  <button class="on" data-tab="planning"><span>🗓️</span>Planning</button>
+  <button data-tab="budget"><span>💶</span>Budget</button>
+  <button data-tab="check"><span>✅</span>Checklist</button>
+  <button data-tab="transport"><span>🚇</span>Transports</button>
+</nav>
+
+<script>
+(function(){
+const M=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const DAYS=[
+{id:'d1',date:'2026-12-20',lbl:'DIM. 20',title:'Découverte de Milan & Candlelight',items:[
+ ['07:35','Atterrissage à Malpensa (MXP)','Payé',null,1],
+ ['08:30','Malpensa Express → Milano Cadorna','≈ 30 €',"Milano Cadorna"],
+ ['09:30','Dépôt des bagages (consigne)','10–14 €','Bounce consigne bagages Milano Cadorna'],
+ ['10:00','Petit-déjeuner italien','8–12 €'],
+ ['11:00','Aquarium de Milan — réservé','8 € payé','Acquario Civico di Milano, Viale Gadio 2',1],
+ ['12:00','Parco Sempione','Gratuit','Parco Sempione Milano'],
+ ['12:30','Château des Sforza (extérieur)','Gratuit','Castello Sforzesco Milano'],
+ ['13:30','Déjeuner','20–30 €'],
+ ['14:30','Arco della Pace','Gratuit','Arco della Pace Milano'],
+ ['15:00','Récupération des bagages','—'],
+ ['15:15','Métro M1 vers Precotto','Ticket ATM'],
+ ['16:00','Check-in et repos','Payé','Via Privata Pericle 9, Milano'],
+ ['17:30','Départ du logement','—'],
+ ['18:00','Piazza del Duomo illuminée','Gratuit','Piazza del Duomo Milano'],
+ ['18:30','Marché de Noël','Gratuit'],
+ ['19:15','Dîner italien','—'],
+ ['20:45','Arrivée obligatoire à l\'auditorium','—','Auditorium San Fedele, Via Ulrico Hoepli 3, Milano'],
+ ['21:30','Concert Candlelight — Coldplay & Imagine Dragons (zone C)','56 € payé','Auditorium San Fedele, Via Ulrico Hoepli 3, Milano',1],
+ ['22:30','Fin de soirée et retour','—']
+]},
+{id:'d2',date:'2026-12-21',lbl:'LUN. 21',title:'Duomo, shopping & Sushi King',items:[
+ ['08:30','Petit-déjeuner','8–12 €'],
+ ['09:15','Métro M1 Precotto → Duomo','Ticket ATM'],
+ ['10:00','Visite de la cathédrale (billet cathédrale + terrasses)','20–30 €/pers.','Duomo di Milano'],
+ ['11:00','Terrasses panoramiques (escaliers)','Selon billet'],
+ ['12:00','Galleria Vittorio Emanuele II','Gratuit','Galleria Vittorio Emanuele II Milano'],
+ ['12:30','Piazza della Scala','Gratuit','Piazza della Scala Milano'],
+ ['13:00','Déjeuner','16–25 €'],
+ ['14:00','Quartier de Brera','Gratuit','Brera Milano'],
+ ['15:00','Via Monte Napoleone','Gratuit','Via Monte Napoleone Milano'],
+ ['16:00','Corso Vittorio Emanuele II','Gratuit','Corso Vittorio Emanuele II Milano'],
+ ['17:00','Marché de Noël','Gratuit'],
+ ['17:30','Chocolat chaud ou pâtisserie','5–8 €/pers.'],
+ ['18:30','Retour au logement','Ticket ATM'],
+ ['20:30','Départ indicatif du logement','—'],
+ ['21:30','Dîner Sushi King — réservé (2 pers.)','30–40 €/pers.','Sushi King Milano',1],
+ ['23:30','Retour au logement','—']
+]},
+{id:'d3',date:'2026-12-22',lbl:'MAR. 22',title:'Excursion au lac de Côme',items:[
+ ['08:00','Petit-déjeuner','8–12 €'],
+ ['08:30','Départ ; M1 Precotto → Cadorna','Ticket ATM','Milano Cadorna'],
+ ['09:15','Train Trenord → Como Lago (horaire indicatif)','20–28 € A/R','Como Lago stazione'],
+ ['10:15','Arrivée à Como Lago','—'],
+ ['10:30','Piazza Cavour','Gratuit','Piazza Cavour Como'],
+ ['11:00','Cathédrale de Côme','Selon accès','Duomo di Como'],
+ ['11:30','Centre historique','Gratuit'],
+ ['12:30','Déjeuner italien','25–40 €'],
+ ['14:00','Funiculaire Como–Brunate','14–16 €','Funicolare Como Brunate'],
+ ['14:30','Découverte de Brunate & panorama','Gratuit','Brunate'],
+ ['16:15','Retour à Côme','—'],
+ ['16:30','Illuminations et marché de Noël (si ouvert)','Gratuit'],
+ ['17:30','Train retour vers Milan','Inclus'],
+ ['19:00','Direction Navigli (M2 → Porta Genova)','Ticket ATM','Navigli Milano'],
+ ['19:30','Aperitivo italien','—'],
+ ['20:30','Dîner ou promenade le long des canaux','—'],
+ ['23:00','Retour au logement','—']
+]},
+{id:'d4',date:'2026-12-23',lbl:'MER. 23',title:'Milan moderne & culture',items:[
+ ['08:30','Petit-déjeuner','4–6 €/pers.'],
+ ['09:00','Check-out (selon conditions du logement)','—'],
+ ['09:30','Dépôt des bagages en consigne','5–7 €/pers.','Bounce consigne bagages Milano'],
+ ['10:00','Bosco Verticale','Gratuit','Bosco Verticale Milano'],
+ ['10:30','Piazza Gae Aulenti','Gratuit','Piazza Gae Aulenti Milano'],
+ ['11:30','Corso Como','Gratuit','Corso Como Milano'],
+ ['12:30','Déjeuner','10–15 €/pers.'],
+ ['14:00','Pinacothèque de Brera','Selon éligibilité','Pinacoteca di Brera Milano'],
+ ['16:00','Derniers achats','Libre'],
+ ['—','Transfert vers Malpensa (selon l\'heure du vol)','≈ 15 €/pers.','Milano Cadorna']
+]}];
+
+const CATS=[
+ ['Aquarium (payé)',8,8],['Candlelight (payé)',56,56],['Transferts aéroport',60,0],['Transports urbains',40,0],
+ ['Train lac de Côme',28,0],['Funiculaire',16,0],['Duomo et terrasses',50,0],['Autres musées',20,0],
+ ['Sushi King',70,0],['Autres repas',140,0],['Petits-déjeuners',40,0],['Consignes à bagages',24,0],['Extras et imprévus',48,0]];
+
+const CHECK=[
+ ['c1','Vol aller',1],['c2','Logement',1],['c3','Aquarium — 20 déc., 11h',1],['c4','Candlelight — 20 déc., 21h30',1],['c5','Sushi King — 21 déc., 21h30',1],
+ ['c6','Billets du Duomo et terrasses'],['c7','Transferts Malpensa (aller-retour)'],['c8','Pass métro ATM'],['c9','Consignes à bagages'],
+ ['c10','Billets de train pour Côme'],['c11','Cartes étudiantes + pièces d\'identité'],['c12','Cartes Google Maps hors connexion'],
+ ['c13','Batterie externe'],['c14','Vêtements chauds']];
+
+// ---------- state ----------
+let S={tab:'planning',day:null,done:{},check:{},act:{},exp:[],f:{}};
+const KEY='milano2026';
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const $=id=>document.getElementById(id);
+const eur=n=>(Math.round(n*100)/100).toLocaleString('fr-FR')+' €';
+
+// stars
+$('stars').innerHTML=Array.from({length:18},()=>`<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*3}s"></i>`).join('');
+
+// countdown
+function romeNow(){const p=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());return p} // "YYYY-MM-DD HH:MM"
+function countdown(){
+  const n=romeNow(),today=n.slice(0,10),hm=n.slice(11,16);
+  const d=(a,b)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5);
+  let t;
+  if(today<'2026-12-20'){const k=d(today,'2026-12-20');t=`Départ dans <b>${k}</b> jour${k>1?'s':''}`}
+  else if(today<='2026-12-23'){t=`Jour <b>${d('2026-12-20',today)+1}</b> sur 4 · il est ${hm} à Milan`}
+  else t='Merci Milano ! À bientôt ✨';
+  $('count').innerHTML='🎄 '+t;
+}
+countdown();setInterval(countdown,60000);
+
+// ---------- tabs ----------
+function tab(t){S.tab=t;save();
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===t));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  window.scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+
+// ---------- planning ----------
+const today=romeNow().slice(0,10);
+if(!S.day||!DAYS.find(d=>d.id===S.day))S.day=(DAYS.find(d=>d.date===today)||DAYS[0]).id;
+function renderDays(){
+  $('days').innerHTML=DAYS.map(d=>`<button class="${d.id===S.day?'on':''}" data-d="${d.id}"><b>${d.lbl}</b>${d.date.slice(8)} déc.</button>`).join('');
+  $('days').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.day=b.dataset.d;save();renderDays();renderDay()});
+}
+function renderDay(){
+  const d=DAYS.find(x=>x.id===S.day),n=romeNow(),live=d.date===n.slice(0,10),hm=n.slice(11,16);
+  // current = last item whose time <= now
+  let cur=-1;if(live)d.items.forEach((it,i)=>{if(/^\d/.test(it[0])&&it[0]<=hm)cur=i});
+  $('dayview').innerHTML=`<div class="dtitle"><h2>${d.title}</h2></div><div class="card">`+d.items.map((it,i)=>{
+    const id=d.id+'-'+i,done=S.done[id];
+    const paid=/pay/i.test(it[2]);
+    return `<div class="item ${done?'done':''} ${i===cur&&!done?'now':''}">
+      <input type="checkbox" data-i="${id}" ${done?'checked':''} aria-label="Fait">
+      <div class="t">${it[0]}</div>
+      <div class="b"><div class="n">${it[1]}${i===cur&&!done?'<span class="flag">MAINTENANT</span>':''}</div>
+      <div class="m"><span class="pill ${paid?'paid':''}">${it[2]}</span>${it[3]?`<a target="_blank" rel="noopener" href="${M(it[3])}">📍 Carte</a>`:''}</div></div></div>`}).join('')+'</div>';
+  $('dayview').querySelectorAll('input[type=checkbox]').forEach(c=>c.onchange=()=>{S.done[c.dataset.i]=c.checked;save();renderDay()});
+}
+
+// ---------- budget ----------
+function renderBudget(){
+  $('cats').innerHTML=CATS.map((c,i)=>{const v=S.act[i]!=null?S.act[i]:c[2];
+    return `<tr><td>${c[0]}</td><td class="r">${c[1]} €</td><td class="r"><input type="number" inputmode="decimal" data-c="${i}" value="${v}"></td></tr>`}).join('');
+  $('cats').querySelectorAll('input').forEach(inp=>inp.oninput=()=>{S.act[inp.dataset.c]=parseFloat(inp.value)||0;save();kpis()});
+  $('maxBudget').value=S.f.max||'';
+  $('maxBudget').oninput=e=>{S.f.max=e.target.value;save();kpis()};
+  $('elist').innerHTML=S.exp.map((e,i)=>`<div class="row sans" style="justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)"><span>${e.l}</span><span>${eur(e.a)} <button class="ghost" data-x="${i}">✕</button></span></div>`).join('');
+  $('elist').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.exp.splice(+b.dataset.x,1);save();renderBudget()});
+  kpis();
+}
+function kpis(){
+  const plan=CATS.reduce((s,c)=>s+c[1],0);
+  const spent=CATS.reduce((s,c,i)=>s+(S.act[i]!=null?S.act[i]:c[2]),0)+S.exp.reduce((s,e)=>s+e.a,0);
+  const cap=parseFloat(S.f.max)||plan;
+  $('kPlan').textContent=eur(plan);$('kSpent').textContent=eur(spent);
+  $('kLeft').textContent=eur(cap-spent);
+  const p=Math.min(100,spent/cap*100);$('barfill').style.width=p+'%';$('barfill').className=spent>cap?'over':'';
+  $('pct').textContent=Math.round(spent/cap*100)+'% de '+eur(cap);
+}
+$('eAdd').onclick=()=>{const l=$('eLabel').value.trim(),a=parseFloat($('eAmt').value);if(!l||!(a>=0))return;
+  S.exp.push({l,a});$('eLabel').value='';$('eAmt').value='';save();renderBudget()};
+
+// ---------- checklist ----------
+function renderCheck(){
+  $('checklist').innerHTML=CHECK.map(c=>{const on=S.check[c[0]]!=null?S.check[c[0]]:!!c[2];
+    return `<label class="item sans" style="cursor:pointer;align-items:center"><input type="checkbox" data-c="${c[0]}" ${on?'checked':''}><div class="b"><div class="n" style="${on?'color:var(--mut);text-decoration:line-through':''}">${c[1]}</div></div></label>`}).join('');
+  $('checklist').querySelectorAll('input').forEach(i=>i.onchange=()=>{S.check[i.dataset.c]=i.checked;save();renderCheck()});
+  const n=CHECK.filter(c=>S.check[c[0]]!=null?S.check[c[0]]:!!c[2]).length;
+  $('checkProg').textContent=`${n} / ${CHECK.length} prêts`;
+}
+['sushiAddr','retFlight','retAirport','retLeave'].forEach(id=>{
+  $(id).value=S.f[id]||'';
+  $(id).oninput=e=>{S.f[id]=e.target.value;save();hint()};
+});
+function hint(){$('retHint').textContent=S.f.retLeave?`Pensez à récupérer vos bagages avant ${S.f.retLeave} et à prévoir ~1h pour rejoindre Malpensa.`:'Renseignez l\'heure de départ pour Malpensa pour planifier la matinée du 23.'}
+hint();
+
+// ---------- transport ----------
+function atm(){
+  const t=Math.max(1,parseInt($('trips').value)||1);
+  const tick=2.2,days=4;
+  const opts=[
+    ['Tickets à l\'unité (4 jours)',t*days*tick],
+    ['Pass 24 h × 4 jours',7.6*4],
+    ['Pass 3 jours + tickets mercredi',15.5+t*tick],
+    ['Carnet de 10 tickets (+ tickets)',19.5+Math.max(0,t*days-10)*tick]
+  ];
+  const min=Math.min(...opts.map(o=>o[1]));
+  $('atmcalc').innerHTML='<table><tbody>'+opts.map(o=>`<tr><td>${o[0]}${o[1]===min?' <span class="rec">★ le moins cher</span>':''}</td><td class="r">${eur(o[1])}<div class="mut">${eur(o[1]*2)} pour 2</div></td></tr>`).join('')+'</tbody></table>';
+}
+$('trips').oninput=atm;atm();
+
+// init
+tab(S.tab);renderDays();renderDay();renderBudget();renderCheck();
+setInterval(()=>{if(S.tab==='planning')renderDay()},60000);
+})();
+</script>
+</body>
+</html>
