@@ -141,6 +141,25 @@ button.ghost{background:none;border:1px solid var(--line);color:var(--mut);borde
 <!-- TRANSPORTS -->
 <section id="transport">
   <div class="card good">
+    <h3>Trajet en temps réel</h3>
+    <label class="f">Départ<select id="pFrom"></select></label>
+    <label class="f">Arrivée<select id="pTo"></select></label>
+    <div class="row"><a class="act" id="pGo" target="_blank" rel="noopener" style="text-decoration:none">Itinéraire transports</a><button class="ghost" id="pSwap">⇄</button></div>
+    <p class="mut sans">Ouvre Google Maps en mode transports en commun (métro, tram, bus, train) avec les horaires et retards en direct.</p>
+    <div class="row sans" style="flex-wrap:wrap;margin-top:6px">
+      <a class="pill" target="_blank" rel="noopener" href="https://www.atm.it/en/Pages/default.aspx">ATM</a>
+      <a class="pill" target="_blank" rel="noopener" href="https://www.trenord.it/en/">Trenord</a>
+      <a class="pill" target="_blank" rel="noopener" href="https://www.malpensaexpress.it/en/">Malpensa Express</a>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Départs en direct (API Transitland)</h3>
+    <label class="f">Clé API gratuite (transit.land)<input type="text" id="tlKey" placeholder="apikey"></label>
+    <div class="row"><input type="text" id="tlQ" placeholder="Arrêt, ex. Duomo, Cadorna, Precotto"><button class="act" id="tlGo">Chercher</button></div>
+    <div id="tlOut" class="sans" style="margin-top:10px;font-size:14px"></div>
+    <p class="mut sans">Fonctionne seulement si la page est hébergée hors de l'aperçu Claude (ex. GitHub Pages) : l'aperçu bloque les appels vers d'autres sites. Fonction non testée en conditions réelles.</p>
+  </div>
+  <div class="card good">
     <h3>Pass ATM : quelle option ?</h3>
     <label class="f">Trajets en métro/tram par jour et par personne (moyenne)<input type="number" id="trips" value="3" min="1" max="10" inputmode="numeric"></label>
     <div id="atmcalc"></div>
@@ -397,6 +416,30 @@ function atm(){
   $('atmcalc').innerHTML='<table><tbody>'+opts.map(o=>`<tr><td>${o[0]}${o[1]===min?' <span class="rec">★ le moins cher</span>':''}</td><td class="r">${eur(o[1])}<div class="mut">${eur(o[1]*2)} pour 2</div></td></tr>`).join('')+'</tbody></table>';
 }
 $('trips').oninput=atm;atm();
+
+// ---------- trajet temps réel ----------
+const PL=['Via Privata Pericle 9, Milano','Milano Cadorna','Aeroporto Milano Malpensa','Piazza del Duomo, Milano','Acquario Civico di Milano','Auditorium San Fedele, Milano','Como Lago stazione','Navigli, Milano','Pinacoteca di Brera, Milano','Bosco Verticale, Milano'];
+const opts=PL.map(x=>`<option>${x}</option>`).join('');$('pFrom').innerHTML=opts;$('pTo').innerHTML=opts;$('pTo').selectedIndex=3;
+$('pSwap').onclick=()=>{const a=$('pFrom').selectedIndex;$('pFrom').selectedIndex=$('pTo').selectedIndex;$('pTo').selectedIndex=a};
+function pUpd(){$('pGo').href='https://www.google.com/maps/dir/?api=1&travelmode=transit&origin='+encodeURIComponent($('pFrom').value)+'&destination='+encodeURIComponent($('pTo').value)}
+['pFrom','pTo'].forEach(i=>$(i).onchange=pUpd);$('pSwap').addEventListener('click',pUpd);pUpd();
+// ---------- Transitland (optionnel) ----------
+$('tlKey').value=S.f.tlKey||'';$('tlKey').oninput=e=>{S.f.tlKey=e.target.value.trim();save()};
+const TL='https://transit.land/api/v2/rest/';
+async function tl(path){const r=await fetch(TL+path+(path.includes('?')?'&':'?')+'apikey='+encodeURIComponent(S.f.tlKey));if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+$('tlGo').onclick=async()=>{const o=$('tlOut');
+  if(!S.f.tlKey){o.textContent='Ajoutez votre clé API.';return}
+  o.textContent='Recherche…';
+  try{const d=await tl('stops?search='+encodeURIComponent($('tlQ').value)+'&lat=45.4642&lon=9.19&radius=20000&limit=8');
+    if(!d.stops||!d.stops.length){o.textContent='Aucun arrêt trouvé.';return}
+    o.innerHTML=d.stops.map(s=>`<div style="padding:6px 0;border-top:1px solid var(--line)"><a href="#" data-k="${esc(s.onestop_id)}" style="color:var(--gold2)">${esc(s.stop_name)}</a></div>`).join('');
+    o.querySelectorAll('a').forEach(a=>a.onclick=async ev=>{ev.preventDefault();o.textContent='Chargement…';
+      try{const r=await tl('stops/'+encodeURIComponent(a.dataset.k)+'/departures?next=3600&limit=10');
+        const dep=(r.stops&&r.stops[0]&&r.stops[0].departures)||[];
+        o.innerHTML=dep.length?dep.map(x=>`<div class="row" style="justify-content:space-between;padding:5px 0;border-top:1px solid var(--line)"><span><b>${esc(x.trip.route.route_short_name||x.trip.route.route_long_name)}</b> → ${esc(x.trip.trip_headsign||'')}</span><span>${esc((x.departure.estimated||x.departure.scheduled||'').slice(0,5))}</span></div>`).join(''):'Aucun départ dans l\'heure.'}
+      catch(e){o.textContent='Erreur : '+e.message}})}
+  catch(e){o.textContent='Erreur : '+e.message+' (clé invalide ou appel bloqué par l\'aperçu).'}};
 
 // init
 tab(S.tab);renderDays();renderDay();renderBudget();renderCheck();
